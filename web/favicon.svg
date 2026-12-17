@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.t{stroke:#2b2327}@media (prefers-color-scheme:dark){.t{stroke:#ece8ea}}</style>
+  <path class="t" d="M11.5 16c5 0 4.5-8 9.5-8M11.5 16c5 0 4.5 8 9.5 8" fill="none" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>
+  <rect x="2.5" y="11.5" width="9" height="9" rx="2.6" fill="#8b3462"/>
+  <rect class="t" x="21" y="4" width="8" height="8" rx="2.2" fill="none" stroke-width="1.8"/>
+  <rect class="t" x="21" y="20" width="8" height="8" rx="2.2" fill="none" stroke-width="1.8"/>
+</svg>

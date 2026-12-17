@@ -1,0 +1,32 @@
+-- =====================================================================
+--  Migración 002 · versiones de cada flujo y conversaciones del chat
+-- =====================================================================
+--  Una versión es una foto de la definición: se guarda sola cada 10 minutos
+--  de cambios, al activar el flujo y cuando la pides con Ctrl + S. Se
+--  quedan las 50 últimas de cada flujo.
+--  El chat guarda los mensajes de cada conversación (sesion) de un flujo
+--  con el disparador «Chat», para que el agente recuerde lo hablado.
+-- =====================================================================
+
+crear tabla versiones {
+  id          entero clave
+  flujo_id    entero obligatorio -> flujos(id) al borrar cascada
+  nombre      texto(80) obligatorio
+  definicion  texto obligatorio
+  motivo      texto(40) obligatorio
+  creado_en   fechahora
+}
+indexar versiones (flujo_id)
+
+-- rol: persona | serena
+crear tabla mensajes {
+  id          entero clave
+  flujo_id    entero obligatorio -> flujos(id) al borrar cascada
+  sesion      texto(40) obligatorio
+  rol         texto(10) obligatorio comprobar rol en ["persona", "serena"]
+  texto       texto obligatorio
+  pasos       texto
+  ejecucion   entero
+  creado_en   fechahora
+}
+indexar mensajes (flujo_id)

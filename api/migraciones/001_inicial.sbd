@@ -1,0 +1,111 @@
+-- =====================================================================
+--  Migración 001 · s8s: cuentas, flujos, ejecuciones, credenciales y equipos
+-- =====================================================================
+--  Un flujo guarda su dibujo entero (nodos, posiciones, parámetros y cables)
+--  como JSON en «definicion». Las credenciales van cifradas con la clave del
+--  servidor (AES-256-GCM, atada a su cuenta). De los tokens de sesión y de
+--  los equipos con serena solo se guarda la huella.
+--  Las horas van en Europe/Madrid; las pone el servidor como parámetro.
+-- =====================================================================
+
+crear tabla ajustes {
+  clave  texto clave
+  valor  texto obligatorio
+}
+
+crear tabla usuarios {
+  id               entero clave
+  correo           texto(120) unico obligatorio
+  nombre           texto(80) obligatorio comprobar longitud(nombre) >= 1
+  hash_contrasena  texto obligatorio
+  creado_en        fechahora
+  ultimo_acceso    fechahora
+}
+
+crear tabla sesiones {
+  token_hash  texto clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  expira_en   fechahora obligatorio
+}
+indexar sesiones (usuario_id)
+
+-- activo: sus disparadores (webhook, horario, intervalo, sondeos) funcionan solos.
+-- gancho: la parte secreta de la dirección de sus webhooks (/w/<gancho>/<ruta>).
+crear tabla flujos {
+  id           entero clave
+  usuario_id   entero obligatorio -> usuarios(id) al borrar cascada
+  nombre       texto(80) obligatorio
+  definicion   texto obligatorio
+  activo       logico = falso
+  gancho       texto(40) unico obligatorio
+  creado_en    fechahora
+  cambiado_en  fechahora
+}
+indexar flujos (usuario_id)
+
+-- modo: manual | prueba | webhook | horario | intervalo | sondeo | serena
+-- estado: corriendo | bien | error | parada
+-- datos: lo que entró y salió de cada nodo (JSON, recortado)
+crear tabla ejecuciones {
+  id           entero clave
+  flujo_id     entero obligatorio -> flujos(id) al borrar cascada
+  usuario_id   entero obligatorio -> usuarios(id) al borrar cascada
+  modo         texto(12) obligatorio
+  estado       texto(10) obligatorio comprobar estado en ["corriendo", "bien", "error", "parada"]
+  inicio       fechahora
+  fin          fechahora
+  duracion_ms  entero
+  error        texto
+  datos        texto
+}
+indexar ejecuciones (flujo_id)
+indexar ejecuciones (usuario_id)
+
+-- tipo: sbd | sforms | scloud | smtp | http_cabecera
+crear tabla credenciales {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  nombre      texto(80) obligatorio
+  tipo        texto(20) obligatorio
+  datos       texto obligatorio            -- cifrado
+  creado_en   fechahora
+}
+indexar credenciales (usuario_id)
+
+-- Un ordenador con serena. Se empareja con un código de 6 cifras que caduca en 10 minutos.
+crear tabla equipos {
+  id               entero clave
+  usuario_id       entero obligatorio -> usuarios(id) al borrar cascada
+  nombre           texto(80) obligatorio
+  sistema          texto(120)
+  version          texto(20)
+  token_hash       texto unico obligatorio
+  creado_en        fechahora
+  ultimo_contacto  fechahora
+}
+indexar equipos (usuario_id)
+
+crear tabla emparejamientos {
+  codigo      texto(6) clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  expira_en   fechahora obligatorio
+}
+
+-- Memoria que sobrevive entre ejecuciones (nodo «Memoria» y herramienta del agente).
+crear tabla memoria {
+  id           entero clave
+  flujo_id     entero obligatorio -> flujos(id) al borrar cascada
+  clave        texto(120) obligatorio
+  valor        texto obligatorio            -- JSON
+  cambiado_en  fechahora
+  unico (flujo_id, clave)
+}
+
+-- Por dónde se quedó cada disparador de sondeo (p. ej. la última respuesta de sforms vista).
+crear tabla sondeos {
+  id        entero clave
+  flujo_id  entero obligatorio -> flujos(id) al borrar cascada
+  nodo      texto(40) obligatorio
+  valor     texto obligatorio
+  unico (flujo_id, nodo)
+}

@@ -1,0 +1,25 @@
+[Unit]
+Description=s8s, flujos y agentes tipo n8n (SBD embebido en /srv/s8s/datos)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=s8s
+WorkingDirectory=/srv/s8s/app
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /srv/s8s/app/servidor.py --host 127.0.0.1 --puerto 8112 --datos /srv/s8s/datos --publico
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/s8s/datos
+PrivateTmp=true
+UMask=0077
+MemoryMax=1G
+CPUQuota=200%
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target

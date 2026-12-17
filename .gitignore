@@ -1,0 +1,7 @@
+# datos de cada instalación (base, clave de cifrado y copias)
+datos/
+
+# lo que generan las pruebas
+pruebas/capturas/
+__pycache__/
+*.pyc
